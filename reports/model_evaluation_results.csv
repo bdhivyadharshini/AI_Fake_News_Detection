@@ -1,0 +1,3 @@
+Model,Accuracy,Fake_to_Real_Errors,False_Positive_Rate
+Logistic Regression,95.1,316,4.56
+SGD,95.83,241,3.48

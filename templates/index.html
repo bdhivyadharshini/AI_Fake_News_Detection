@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Fake News Detection Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>AI VERIFY</h2>
+
+        <nav>
+            <a class="active" href="/">Dashboard</a>
+            <a href="#detector">News Detection</a>
+            <a href="#verification">AI-Powered Verification System</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#history">Detection History</a>
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>AI-powered news verification and analysis</p>
+            </div>
+
+            <div class="status">● System Online</div>
+
+        </header>
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total News Checked</p>
+                <h2>{{ total_checked|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Real News</p>
+                <h2>{{ real_count|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Fake News</p>
+                <h2>{{ fake_count|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Verification Required</p>
+                <h2>{{ review_count|default(0) }}</h2>
+            </div>
+
+        </section>
+
+        <!-- NEWS DETECTION -->
+        <section class="content-card" id="detector">
+
+            <h2>News Authenticity Detector</h2>
+
+            <p class="description">
+                Enter a news article to analyze its authenticity using machine learning.
+            </p>
+
+            <form method="POST" action="/">
+
+                <textarea
+                    name="news_text"
+                    placeholder="Paste your news article here..."
+                    required>{{ news_text|default('') }}</textarea>
+
+                <button type="submit">Analyze News</button>
+
+            </form>
+
+            <!-- ERROR MESSAGE -->
+            {% if error %}
+
+            <div class="result warning">
+                <h3>{{ error }}</h3>
+            </div>
+
+            {% endif %}
+
+            <!-- DETECTION RESULT -->
+            {% if result %}
+
+            <div class="result
+                {% if 'DISAGREE' in result %}
+                    warning
+                {% elif result == 'REAL NEWS' %}
+                    real
+                {% else %}
+                    fake
+                {% endif %}">
+
+                <h3>Detection Result</h3>
+
+                <h2>{{ result }}</h2>
+
+                <!-- MODEL COMPARISON -->
+                <div class="model-grid">
+
+                    <!-- LOGISTIC REGRESSION -->
+                    <div class="model-card">
+
+                        <h3>Logistic Regression</h3>
+
+                        <p>Prediction</p>
+
+                        <strong>
+                            {% if logistic_prediction == 0 %}
+                                FAKE NEWS
+                            {% elif logistic_prediction == 1 %}
+                                REAL NEWS
+                            {% else %}
+                                NOT AVAILABLE
+                            {% endif %}
+                        </strong>
+
+                        <p>Decision Score</p>
+
+                        <h3>
+                            {% if logistic_score is not none %}
+                                {{ "%.4f"|format(logistic_score) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </h3>
+
+                    </div>
+
+                    <!-- SGD MODEL -->
+                    <div class="model-card">
+
+                        <h3>SGD Model</h3>
+
+                        <p>Prediction</p>
+
+                        <strong>
+                            {% if sgd_prediction == 0 %}
+                                FAKE NEWS
+                            {% elif sgd_prediction == 1 %}
+                                REAL NEWS
+                            {% else %}
+                                NOT AVAILABLE
+                            {% endif %}
+                        </strong>
+
+                        <p>Decision Score</p>
+
+                        <h3>
+                            {% if sgd_score is not none %}
+                                {{ "%.4f"|format(sgd_score) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <!-- RESULT EXPLANATION -->
+                {% if logistic_prediction != sgd_prediction %}
+
+                <div class="verification-warning">
+
+                    <h3>⚠ Verification Required</h3>
+
+                    <p>
+                        The two AI models produced different predictions.
+                        Please verify this news using trusted sources.
+                    </p>
+
+                </div>
+
+                {% elif result == 'REAL NEWS' %}
+
+                <div class="verification-success">
+
+                    <h3>✓ Both Models Predict Real News</h3>
+
+                    <p>
+                        Both machine learning models predict this article
+                        as real news. This is not independent fact verification.
+                    </p>
+
+                </div>
+
+                {% elif result == 'FAKE NEWS' %}
+
+                <div class="verification-danger">
+
+                    <h3>⚠ Both Models Predict Fake News</h3>
+
+                    <p>
+                        Both machine learning models predict this article
+                        as fake news. Verify the claim independently.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- AI-POWERED VERIFICATION -->
+        <section class="content-card" id="verification">
+
+            <h2>AI-Powered News Verification</h2>
+
+            <p class="description">
+                Cross-check news claims using trusted and official sources.
+            </p>
+
+            <div class="verification-info">
+
+                <h3>Trusted Verification Sources</h3>
+
+                <ul>
+
+                    <li>
+                        <a href="https://factcheck.pib.gov.in/"
+                           target="_blank" rel="noopener noreferrer">
+                            PIB Fact Check
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="https://www.altnews.in/"
+                           target="_blank" rel="noopener noreferrer">
+                            Alt News
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="https://www.boomlive.in/"
+                           target="_blank" rel="noopener noreferrer">
+                            BOOM Live
+                        </a>
+                    </li>
+
+                </ul>
+
+                <p>
+                    If machine learning models disagree, verify the
+                    news claim independently using trusted sources.
+                </p>
+
+                <p>
+                    <strong>Note:</strong> These links support manual
+                    verification. Model predictions alone do not
+                    establish whether an article is true or false.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="content-card" id="analytics">
+
+            <h2>News Analytics</h2>
+
+            <p class="description">
+                Overview of detection statistics.
+            </p>
+
+            <div class="chart-container">
+
+                <canvas id="newsChart"></canvas>
+
+            </div>
+
+        </section>
+
+        <!-- DETECTION HISTORY -->
+        <section class="content-card" id="history">
+
+            <h2>Recent Detection History</h2>
+
+            <p class="description">
+                Latest 10 news detection records.
+            </p>
+
+            {% if history %}
+
+            <div class="history-table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>News Article</th>
+                            <th>Result</th>
+                            <th>Logistic</th>
+                            <th>SGD</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in history %}
+
+                        <tr>
+
+                            <td>
+                                {{ item["news_text"][:100] }}
+                            </td>
+
+                            <td>
+                                {{ item["prediction"] }}
+                            </td>
+
+                            <td>
+                                {% if item["logistic_prediction"] == 0 %}
+                                    FAKE NEWS
+                                {% elif item["logistic_prediction"] == 1 %}
+                                    REAL NEWS
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item["sgd_prediction"] == 0 %}
+                                    FAKE NEWS
+                                {% elif item["sgd_prediction"] == 1 %}
+                                    REAL NEWS
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ item["created_at"] }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <p>No detection history available yet.</p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+
+            AI-Powered Fake News Detection System
+
+            <br>
+
+            Developed using Python, Flask and Machine Learning
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- CHART SCRIPT -->
+<script>
+
+    const realCount = Number(
+        "{{ real_count|default(0) }}"
+    );
+
+    const fakeCount = Number(
+        "{{ fake_count|default(0) }}"
+    );
+
+    const reviewCount = Number(
+        "{{ review_count|default(0) }}"
+    );
+
+    const chartElement = document.getElementById("newsChart");
+
+    if (chartElement) {
+
+        new Chart(chartElement, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+                    "Real News",
+                    "Fake News",
+                    "Verification Required"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        realCount,
+                        fakeCount,
+                        reviewCount
+                    ],
+
+                    backgroundColor: [
+                        "#16a34a",
+                        "#dc2626",
+                        "#f59e0b"
+                    ],
+
+                    borderWidth: 0
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>
